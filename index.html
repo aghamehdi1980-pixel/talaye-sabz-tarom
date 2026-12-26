@@ -7,12 +7,12 @@
 <meta name="description" content="طلای سبز طارم؛ فروش مستقیم زیتون، روغن زیتون خالص، سیرترشی، انجیر خشک و رب انار از باغ‌های طارم، ارسال به سراسر کشور.">
 <link rel="icon" href="data:,">
 <title>طلای سبز طارم | از باغ‌های طارم، مستقیم تا سفره شما</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<!-- فونت به‌صورت غیرمسدودکننده بارگذاری می‌شود تا اگر در دسترس نبود، صفحه معطل نماند و با فونت دستگاه باز شود -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{--bg:#faf6ec;--surface:#fffdf7;--card:#ffffff;--ink:#26331c;--muted:#66705c;--olive:#5a7238;--olive2:#3f5a2a;--dark:#22351a;--gold:#c9a227;--gold2:#e7c65a;--line:#e4dcc6;--red:#b3402e;--shadow:0 10px 30px rgba(51,66,32,.13);--r:18px}
 html[data-theme=dark]{--bg:#141b10;--surface:#1b2515;--card:#202c19;--ink:#f0ecd9;--muted:#b9bfa6;--olive:#9ab86a;--olive2:#c6d99b;--dark:#0f160c;--line:#37452b;--shadow:0 10px 30px rgba(0,0,0,.4)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Vazirmatn,Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 img{max-width:100%;display:block}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
 button,[role=button],select,summary{min-height:40px;cursor:pointer}
 .wrap{max-width:1240px;margin:auto;padding:0 18px}
@@ -228,7 +228,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <a class="hideS" href="https://eitaa.com/t_s_tarom" target="_blank" rel="noopener">کانال ایتا</a>
     <a class="hideS" href="#" onclick="go('contact');return false" title="در پیام‌رسان بله «طلای سبز طارم» را جست‌وجو کنید">بله: طلای سبز طارم</a>
     <a class="pillbtn" href="#" onclick="go('track');return false">پیگیری سفارش</a>
-    <a class="pillbtn" href="#" onclick="go(user?'dashboard':'auth');return false" id="authLink">ورود | ثبت‌نام</a>
+    <a class="pillbtn" href="#" onclick="go(user?(user.admin?'admin':'dashboard'):'auth');return false" id="authLink">ورود | ثبت‌نام</a>
   </div>
 </div></div>
 
@@ -520,9 +520,22 @@ html,body{overflow-x:hidden;max-width:100%}
 
 <!-- ===== داشبورد ===== -->
 <div class="view" id="view-dashboard"><div class="wrap">
-  <div class="pagehead"><h1 id="dashHello">داشبورد مشتری</h1><p>سفارش‌ها، علاقه‌مندی‌ها و وضعیت ارسال شما.</p></div>
+  <div class="pagehead"><h1 id="dashHello">داشبورد مشتری</h1><p>سفارش‌ها، علاقه‌مندی‌ها و وضعیت ارسال شما.</p><button class="btn line" onclick="logout()">خروج از حساب</button></div>
   <div class="dashgrid" style="margin-top:18px" id="dashStats"></div>
   <section><div class="sec-head"><div><div class="bar"></div><h2>سفارش‌های من</h2></div></div><div id="dashOrders"></div></section>
+</div></div>
+
+<!-- ===== پنل مدیریت ===== -->
+<div class="view" id="view-admin"><div class="wrap">
+  <div class="pagehead"><h1>پنل مدیریت فروشگاه</h1><p>سفارش‌های ثبت‌شده در این دستگاه، وضعیت ارسال و قیمت و موجودی محصولات. تغییرات این پنل در همین دستگاه اعمال می‌شود.</p></div>
+  <div class="dashgrid" style="margin-top:18px" id="adminStats"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+    <button class="btn olive" onclick="syncPrices(true)">به‌روزرسانی قیمت‌ها از کانال ایتا</button>
+    <button class="btn line" onclick="go('shop')">مشاهده فروشگاه</button>
+    <button class="btn line" onclick="logout()">خروج از حساب</button>
+  </div>
+  <section><div class="sec-head"><div><div class="bar"></div><h2>سفارش‌ها و وضعیت ارسال</h2></div></div><div id="adminOrders"></div></section>
+  <section><div class="sec-head"><div><div class="bar"></div><h2>محصولات؛ قیمت و موجودی</h2><p>تغییر قیمت و موجودی همین‌جا روی فروشگاه اعمال می‌شود.</p></div></div><div id="adminProducts"></div></section>
 </div></div>
 
 <!-- ===== پیگیری ===== -->
@@ -708,6 +721,7 @@ function go(view,preset){
  if(view==='favs')renderFavs();
  if(view==='dashboard')renderDash();
  if(view==='orders')renderOrders();
+ if(view==='admin')renderAdmin();
  document.querySelectorAll('[data-bnav]').forEach(function(b){b.classList.toggle('on',b.dataset.bnav===view)});
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -879,7 +893,8 @@ function field(id,label,type,ph,req,extra){
  return '<label class="f">'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" '+(req?'required':'')+' '+(extra||'')+'><span class="err" id="err-'+id+'"></span></label>';
 }
 function normDigits(v){return String(v).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
-function validPhone(v){return /^09\d{9}$/.test(normDigits(v).replace(/[\s-]/g,''))}
+function normPhone(v){var d=normDigits(v).replace(/[^\d+]/g,'');if(d.indexOf('+98')===0)d='0'+d.slice(3);else if(d.indexOf('0098')===0)d='0'+d.slice(4);else if(/^98\d{10}$/.test(d))d='0'+d.slice(2);else if(/^9\d{9}$/.test(d))d='0'+d;return d}
+function validPhone(v){return /^09\d{9}$/.test(normPhone(v))}
 function showErr(id,msg){var e=$('err-'+id);if(e){e.textContent=msg;e.style.display=msg?'block':'none'}return !msg}
 function renderCheckout(){
  if(!cart.length){$('checkoutSummary').innerHTML='<div class="empty"><div class="ic">🧺</div><p>سبدتان خالی است.</p><button class="btn olive" onclick="go(\'shop\')">رفتن به فروشگاه</button></div>';$('checkoutForm').innerHTML='';return}
@@ -963,7 +978,7 @@ function buildOrder(){
  if(!validateCheckout())return null;
  var t=cartTotals(),now=new Date();
  var o={code:makeOrderCode(now),date:faDateTime(now),status:1,
-  buyer:{name:$('coName').value.trim(),phone:normDigits($('coPhone').value.trim()),city:$('coCity').value.trim(),address:$('coAddr').value.trim(),note:$('coNote').value.trim()},
+  buyer:{name:$('coName').value.trim(),phone:normPhone($('coPhone').value),city:$('coCity').value.trim(),address:$('coAddr').value.trim(),note:$('coNote').value.trim()},
   items:cart.map(function(c){var p=prod(c.id);return{name:p.name,opt:p.opts[c.opt][0],qty:c.qty,unit:p.opts[c.opt][1],total:p.opts[c.opt][1]*c.qty}}),
   base:t.base,prodDisc:t.prodDisc,sub:t.sub,disc:t.disc,ship:t.ship,total:t.total};
  o.text=orderText(o);
@@ -1140,21 +1155,84 @@ function authTab(login){
  $('tabLogin').classList.toggle('on',login);$('tabReg').classList.toggle('on',!login);
  $('authForm').innerHTML='<form onsubmit="submitAuth(event)">'
  +(login?'':field('auName','نام و نام خانوادگی','text','نام شما',1))
- +field('auPhone','شماره موبایل','tel','09123456789',1,'dir="ltr" style="text-align:left"')
- +field('auPass','رمز عبور','password','حداقل ۶ نویسه',1)
+ +field('auPhone',login?'شماره موبایل یا نام کاربری مدیریت':'شماره موبایل','text',login?'09123456789 یا admin':'09123456789',1,'dir="ltr" style="text-align:left" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"')
+ +field('auPass','رمز عبور','password','حداقل ۶ نویسه',1,'autocomplete="'+(login?'current-password':'new-password')+'"')
  +'<button class="btn gold" type="submit" style="width:100%;justify-content:center">'+(login?'ورود به حساب':'ثبت‌نام و ساخت حساب')+'</button>'
- +'<p style="color:var(--muted);font-size:.88rem;text-align:center">با ورود، شرایط استفاده و حریم خصوصی طلای سبز طارم را می‌پذیرید.</p></form>';
+ +'<p style="color:var(--muted);font-size:.88rem;text-align:center">مشتری با شماره موبایل و مدیر فروشگاه با نام کاربری مدیریت وارد می‌شود. شماره را می‌توانید با ارقام فارسی یا با پیش‌شماره ‎+98‎ هم وارد کنید.</p></form>';
 }
 function submitAuth(e){
- e.preventDefault();var ok=true;
+ e.preventDefault();
+ var id=$('auPhone').value.trim(),pass=$('auPass').value;
+ /* ورود مدیریت: نام کاربری admin با رمز مدیریت */
+ if(authMode==='login'&&id.toLowerCase()==='admin'){
+  showErr('auPhone','');
+  /* رمز مدیریت در برنامه نوشته نشده؛ فقط چکیده‌ی آن بررسی می‌شود و پنل فقط داده‌های همین دستگاه را نشان می‌دهد */
+  var done=function(ok){
+   if(!showErr('auPass',ok?'':'رمز عبور مدیریت درست نیست'))return;
+   user={name:'مدیر فروشگاه',phone:'admin',admin:true};
+   $('authLink').textContent='پنل مدیریت 👤';
+   toast('خوش آمدید مدیر فروشگاه 🌿');
+   go('admin');
+  };
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+   crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass.trim())).then(function(buf){
+    var hex=Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('');
+    done(hex==='b48f8111eddc87620d15402f6a345afb20e132f2c60845d0a1f78a427b78047d');
+   }).catch(function(){done(false)});
+  }else{done(false)}
+  return;
+ }
+ var ok=true;
  if(authMode==='reg')ok=showErr('auName',$('auName').value.trim().length<3?'نام را وارد کنید':'')&&ok;
- ok=showErr('auPhone',validPhone($('auPhone').value)?'':'شماره موبایل معتبر وارد کنید')&&ok;
- ok=showErr('auPass',$('auPass').value.length<6?'رمز عبور حداقل ۶ نویسه باشد':'')&&ok;
+ ok=showErr('auPhone',validPhone(id)?'':'شماره موبایل معتبر وارد کنید؛ مثلاً 09123456789')&&ok;
+ ok=showErr('auPass',pass.length<6?'رمز عبور حداقل ۶ نویسه باشد':'')&&ok;
  if(!ok)return;
- user={name:authMode==='reg'?$('auName').value.trim():'مشتری عزیز',phone:$('auPhone').value.trim()};
+ user={name:authMode==='reg'?$('auName').value.trim():'مشتری عزیز',phone:normPhone(id)};
  $('authLink').textContent='حساب من 👤';
  toast('خوش آمدید '+user.name+' 🌿');
  go('dashboard');
+}
+function logout(){
+ user=null;$('authLink').textContent='ورود | ثبت‌نام';
+ toast('از حساب خارج شدید');go('home');
+}
+function renderAdmin(){
+ if(!user||!user.admin){go('auth');return}
+ var total=orders.reduce(function(s2,o){return s2+o.total},0);
+ $('adminStats').innerHTML=
+  '<div class="panel"><b>'+FA(orders.length)+'</b>سفارش در این دستگاه</div>'
+ +'<div class="panel"><b>'+FA(PRODUCTS.length)+'</b>محصول فعال</div>'
+ +'<div class="panel"><b>'+FA(PRODUCTS.reduce(function(s2,p){return s2+p.stock},0))+'</b>موجودی کل انبار</div>'
+ +'<div class="panel"><b style="font-size:1.25rem">'+money(total)+'</b>مجموع سفارش‌ها</div>';
+ var stages=['ثبت‌شده','در حال آماده‌سازی','ارسال‌شده','تحویل‌شده'];
+ $('adminOrders').innerHTML=orders.length?orders.map(function(o){
+   return '<div class="cartline" style="grid-template-columns:1fr auto"><div><b>سفارش <span dir="ltr">'+o.code+'</span></b><br><span style="color:var(--muted)">'+esc(o.buyer.name)+' — '+esc(o.buyer.city)+' — <span dir="ltr">'+o.buyer.phone+'</span> — '+o.date+'</span><br><span style="color:var(--muted)">'+o.items.map(function(it){return it.name+' × '+FA(it.qty)}).join('، ')+'</span></div>'
+   +'<div style="text-align:left"><b style="color:var(--olive2)">'+money(o.total)+'</b><br><label style="font-size:.85rem;font-weight:700">وضعیت ارسال <select onchange="setOrderStatus(\''+o.code+'\',this.value)" style="border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px 10px;min-height:40px">'
+   +stages.map(function(st,i){return '<option value="'+i+'"'+(o.status===i?' selected':'')+'>'+st+'</option>'}).join('')
+   +'</select></label></div></div>'}).join('')
+  :'<div class="empty panel"><div class="ic">🧾</div><p>هنوز سفارشی در این دستگاه ثبت نشده است؛ سفارش‌های مشتری‌ها از طریق ایتا به ادمین می‌رسد.</p><a class="btn olive" href="https://eitaa.com/t_s_taromadmin" target="_blank" rel="noopener">گفت‌وگوی ادمین ایتا</a></div>';
+ $('adminProducts').innerHTML=PRODUCTS.map(function(p){
+   return '<div class="cartline"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><div><b>'+p.name+'</b><br><span style="color:var(--muted)">'+p.cat+' — '+p.opts[0][0]+'</span>'
+   +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'
+   +'<label style="font-size:.85rem;font-weight:700">قیمت (تومان) <input id="ap-price-'+p.id+'" type="number" min="0" step="1000" value="'+p.opts[0][1]+'" dir="ltr" style="width:140px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px 10px;min-height:40px"></label>'
+   +'<label style="font-size:.85rem;font-weight:700">موجودی <input id="ap-stock-'+p.id+'" type="number" min="0" step="1" value="'+p.stock+'" dir="ltr" style="width:90px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px 10px;min-height:40px"></label>'
+   +'</div></div><button class="btn olive" onclick="saveAdminProduct('+p.id+')">ذخیره</button></div>'}).join('');
+}
+function setOrderStatus(code,val){
+ orders.forEach(function(o){if(o.code===code)o.status=+val});
+ toast('وضعیت ارسال سفارش به‌روز شد ✓');
+}
+function saveAdminProduct(id){
+ var p=prod(id);if(!p)return;
+ var price=parseInt(normDigits($('ap-price-'+id).value),10);
+ var stock=parseInt(normDigits($('ap-stock-'+id).value),10);
+ if(!price||price<1000){toast('قیمت معتبر وارد کنید');return}
+ if(isNaN(stock)||stock<0){toast('موجودی معتبر وارد کنید');return}
+ var ratio=p.opts[0][1]?price/p.opts[0][1]:1;
+ p.opts=p.opts.map(function(o,i){return i===0?[o[0],price,Math.max(o[2],price)]:[o[0],Math.round(o[1]*ratio/1000)*1000,Math.max(o[2],Math.round(o[1]*ratio/1000)*1000)]});
+ p.stock=stock;
+ refreshCatalogViews();renderAdmin();
+ toast('«'+p.name+'» به‌روز شد ✓');
 }
 function renderDash(){
  $('dashHello').textContent=user?('سلام '+user.name+' 👋'):'داشبورد مشتری';
@@ -1367,7 +1445,6 @@ function syncPrices(manual){
  if(manual)setSyncStatus('🔄 در حال پایش <b>کانال ایتا</b> و خواندن قیمت‌های تازه…');
  var enc=encodeURIComponent(CHANNEL_URL);
  var routes=[
-  CHANNEL_URL,
   'https://api.allorigins.win/raw?url='+enc,
   'https://api.codetabs.com/v1/proxy?quest='+CHANNEL_URL,
   'https://corsproxy.io/?url='+enc,
@@ -1380,15 +1457,18 @@ function syncPrices(manual){
  }
  function fallback(reason){
   var cache=loadPriceCache();
-  if(cache&&cache.prices&&Object.keys(cache.prices).length){
-   finish(false,'⚠️ '+reason+'؛ آخرین قیمت‌های ذخیره‌شده از <b>کانال ایتا</b> ('+faClock(cache.ts)+') نمایش داده می‌شود.');
+  if(!manual){
+   /* هنگام ورود هیچ پیام خطایی نشان داده نمی‌شود؛ فروشگاه با قیمت‌های درج‌شده فعال است */
+   finish(false,'🫒 فروشگاه فعال است؛ قیمت‌های درج‌شده معتبرند و پیش از ثبت سفارش در ایتا تأیید می‌شوند.');
+  }else if(cache&&cache.prices&&Object.keys(cache.prices).length){
+   finish(false,'🫒 '+reason+'؛ آخرین قیمت‌های ذخیره‌شده از <b>کانال ایتا</b> ('+faClock(cache.ts)+') نمایش داده می‌شود و فروشگاه فعال است.');
   }else{
-   finish(false,'⚠️ '+reason+'؛ قیمت‌های درج‌شده در برنامه نمایش داده می‌شود و پیش از ثبت سفارش در ایتا تأیید می‌شود.');
+   finish(false,'🫒 '+reason+'؛ قیمت‌های درج‌شده در برنامه نمایش داده می‌شود، فروشگاه فعال است و پیش از ثبت سفارش در ایتا تأیید می‌شود.');
   }
  }
  function tryRoute(i){
   if(i>=routes.length){fallback('کانال ایتا در دسترس نبود');return}
-  fetchWithTimeout(routes[i],7000).then(function(body){
+  fetchWithTimeout(routes[i],4500).then(function(body){
    var html=body;
    if(body&&body.trim().charAt(0)==='{'){
     try{var j=JSON.parse(body);if(j&&j.contents)html=j.contents}catch(e){}
@@ -1439,7 +1519,7 @@ function init(){
  authTab(true);
  try{$('yearFa').textContent=new Intl.DateTimeFormat('fa-IR',{year:'numeric'}).format(new Date()).replace(/[^\d۰-۹]/g,'')}catch(e){$('yearFa').textContent='۱۴۰۵'}
  countdown();updateCounts();
- syncPrices(false);
+ setTimeout(function(){syncPrices(false)},3000);
  setInterval(function(){syncPrices(false)},15*60*1000);
  document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&Date.now()-lastSyncAt>15*60*1000)syncPrices(false);
